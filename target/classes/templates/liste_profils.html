@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des Employés</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4">
+        <h1>Liste des Employés</h1>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Email</th>
+                    <th>Poste</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="profil : ${profils}">
+                    <td th:text="${profil.id}"></td>
+                    <td th:text="${profil.nom}"></td>
+                    <td th:text="${profil.prenom}"></td>
+                    <td th:text="${profil.email}"></td>
+                    <td th:text="${profil.categorie.nom}"></td>
+                    <td>
+                        <a th:href="@{/rh/profil/{id}(id=${profil.id})}" class="btn btn-info">Détails</a>
+                        <a th:href="@{/rh/profil/form(id=${profil.id})}" class="btn btn-primary">Éditer</a>
+                        <a th:href="@{/rh/contrat/form(profilId=${profil.id})}" class="btn btn-secondary">Ajouter Contrat</a>
+                        <a th:href="@{/rh/document/form(profilId=${profil.id})}" class="btn btn-warning">Ajouter Document</a>
+                        <a th:href="@{/rh/experience/form(profilId=${profil.id})}" class="btn btn-success">Ajouter Expérience</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <a th:href="@{/rh/profil/form}" class="btn btn-success">Nouvel Employé</a>
+    </div>
+</body>
+</html>

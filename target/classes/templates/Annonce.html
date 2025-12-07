@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobMatch - Plateforme de Recrutement</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* ===== RESET ET STYLES DE BASE ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #2d3748;
+    background-color: #f7fafc;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* ===== HEADER ===== */
+.header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1rem 0;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2rem;
+}
+
+.logo {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: white;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    transition: opacity 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.nav-links a:hover {
+    opacity: 0.8;
+}
+
+/* ===== FILTRES SECTION ===== */
+.filters-section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+}
+
+.filters-title {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    color: #2d3748;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-label {
+    font-size: 0.9rem;
+    color: #4a5568;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.filter-select {
+    padding: 0.8rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    background-color: white;
+    transition: border-color 0.3s ease;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.filters-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 0.8rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.btn-apply {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-reset {
+    background: #e2e8f0;
+    color: #4a5568;
+}
+
+/* ===== SEARCH SECTION ===== */
+.search-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.search-form {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.search-input {
+    flex: 1;
+    min-width: 250px;
+    max-width: 400px;
+    padding: 1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.search-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.search-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* ===== STATS ===== */
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    text-align: center;
+    background: white;
+    padding: 1rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    min-width: 120px;
+    transition: transform 0.2s ease;
+}
+
+.stat-item:hover {
+    transform: translateY(-5px);
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #667eea;
+}
+
+.stat-label {
+    color: #718096;
+    font-size: 0.9rem;
+}
+
+/* ===== ANNONCES LIST ===== */
+.annonces-container {
+    margin-bottom: 3rem;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    color: #2d3748;
+    position: relative;
+    padding-bottom: 0.5rem;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 4px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 2px;
+}
+
+.annonce-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border: 1px solid #e2e8f0;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.annonce-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.annonce-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.annonce-title {
+    font-size: 1.3rem;
+    color: #2d3748;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.badge {
+    background: #48bb78;
+    color: white;
+    padding: 0.4rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.annonce-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #718096;
+    font-size: 0.9rem;
+}
+
+.meta-item i {
+    color: #667eea;
+    width: 16px;
+}
+
+.annonce-description {
+    color: #4a5568;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.annonce-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.annonce-date {
+    color: #a0aec0;
+    font-size: 0.9rem;
+}
+
+.btn-group {
+    display: flex;
+    gap: 0.8rem;
+}
+
+.btn {
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+}
+
+.btn-secondary {
+    background: #e2e8f0;
+    color: #4a5568;
+    border: none;
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.empty-state i {
+    font-size: 3rem;
+    color: #cbd5e0;
+    margin-bottom: 1rem;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+    background: #2d3748;
+    color: white;
+    padding: 2rem 0;
+    border-radius: 10px;
+    margin-top: 3rem;
+}
+
+.footer-content {
+    text-align: center;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+}
+
+.footer-links a {
+    color: #cbd5e0;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+    color: white;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .nav-links {
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .filters-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .search-form {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .annonce-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .annonce-footer {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .btn-group {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .filters-actions {
+        justify-content: center;
+    }
+    
+    .stats {
+        gap: 1rem;
+    }
+    
+    .stat-item {
+        min-width: 100px;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 10px;
+    }
+    
+    .header {
+        border-radius: 8px;
+    }
+    
+    .header-content {
+        padding: 0 1rem;
+    }
+    
+    .search-section,
+    .filters-section {
+        padding: 1rem;
+    }
+    
+    .annonce-card {
+        padding: 1rem;
+    }
+    
+    .annonce-meta {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+    </style> 
+    
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <a href="#" class="logo">JobMatch</a>
+                <nav class="nav-links">
+                    <a href="#"><i class="fas fa-home"></i> Accueil</a>
+                    <a href="#"><i class="fas fa-briefcase"></i> Offres</a>
+                    <a href="#"><i class="fas fa-building"></i> Entreprises</a>
+                    <a href="/login_form"><i class="fas fa-user"></i> Connexion administrateur</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Filtres Section -->
+        <section style="background: white; padding: 1.5rem; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 2rem;">
+            <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: #2d3748; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-filter"></i> Filtres avancés
+            </h3>
+            
+            <form th:action="@{/annonces_filtre}" method="get" id="filtersForm">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                    <!-- Filtre Langue -->
+                    <div style="display: flex; flex-direction: column;">
+                        <label style="font-size: 0.9rem; color: #4a5568; margin-bottom: 0.5rem; font-weight: 500;">Langue requise</label>
+                        <select name="langue" style="padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem; background-color: white;">
+                            <option value="">Toutes les langues</option>
+                            <option th:each="langue : ${langues}" 
+                                    th:value="${langue.id}" 
+                                    th:text="${langue.nom}">
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <!-- Filtre Diplôme -->
+                    <div style="display: flex; flex-direction: column;">
+                        <label style="font-size: 0.9rem; color: #4a5568; margin-bottom: 0.5rem; font-weight: 500;">Niveau de diplôme</label>
+                        <select name="diplome" style="padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem; background-color: white;">
+                            <option value="">Tous les diplômes</option>
+                            <option th:each="diplome : ${diplomes}" 
+                                    th:value="${diplome.id}" 
+                                    th:text="${diplome.niveau} + ' - ' + ${diplome.branche.nom}">
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <!-- Filtre Localisation -->
+                    <div style="display: flex; flex-direction: column;">
+                        <label style="font-size: 0.9rem; color: #4a5568; margin-bottom: 0.5rem; font-weight: 500;">Localisation</label>
+                        <input type="text" name="localisation" placeholder="Localisation">
+                    </div>
+                    
+                    <!-- Filtre Expérience -->
+                    <div style="display: flex; flex-direction: column;">
+                        <label style="font-size: 0.9rem; color: #4a5568; margin-bottom: 0.5rem; font-weight: 500;">Années d'expérience</label>
+                        <select name="experience" style="padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem; background-color: white;">
+                            <option value="">Tous les niveaux</option>
+                            <option value="0">Débutant (0-2 ans)</option>
+                            <option value="3">Intermédiaire (3-5 ans)</option>
+                            <option value="6">Confirmé (6-10 ans)</option>
+                            <option value="11">Expert (11+ ans)</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Filtre Branche -->
+                    <div style="display: flex; flex-direction: column;">
+                        <label style="font-size: 0.9rem; color: #4a5568; margin-bottom: 0.5rem; font-weight: 500;">Branche</label>
+                        <select name="branche" style="padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem; background-color: white;">
+                            <option value="">Toutes les branches</option>
+                            <option th:each="branche : ${branches}" 
+                                    th:value="${branche.id}" 
+                                    th:text="${branche.nom}">
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <!-- Filtre Recrutement actif -->
+                    <div style="display: flex; flex-direction: column;">
+                        <label style="font-size: 0.9rem; color: #4a5568; margin-bottom: 0.5rem; font-weight: 500;">Statut</label>
+                        <select name="recrute" style="padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem; background-color: white;">
+                            <option value="">Tous les statuts</option>
+                            <option value="true">Recrutement actif</option>
+                            <option value="false">Archivé</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; flex-wrap: wrap;">
+                    <button type="button" onclick="resetFilters()" style="padding: 0.8rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; background: #e2e8f0; color: #4a5568;">
+                        <i class="fas fa-times"></i> Réinitialiser
+                    </button>
+                    <button type="submit" style="padding: 0.8rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                        <i class="fas fa-check"></i> Appliquer les filtres
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <h2 style="margin-bottom: 1rem; color: #2d3748;">Trouvez votre opportunité</h2>
+            <form th:action="@{/annonces}" method="get" class="search-form">
+                <input type="text" name="keyword" placeholder="Métier, compétence, entreprise..." class="search-input">
+                <button type="submit" class="search-btn">
+                    <i class="fas fa-search"></i> Rechercher
+                </button>
+            </form>
+        </section>
+
+     
+
+        <!-- Annonces List -->
+        <section class="annonces-container">
+            <h2 class="section-title">Offres d'emploi</h2>
+            
+            <!-- Boucle sur toutes les annonces -->
+            <div th:if="${annonces != null and not annonces.empty}">
+                <div th:each="annonce : ${annonces}">
+                    <article class="annonce-card">
+                        <div class="annonce-header">
+                            <div>
+                                <h3 class="annonce-title" th:text="${annonce.titre}">Titre de l'annonce</h3>
+                                <div class="meta-item">
+                                    <i class="fas fa-building"></i>
+                                    <span th:text="${annonce.branche != null ? annonce.branche.nom : 'Entreprise non spécifiée'}">Branche</span>
+                                </div>
+                            </div>
+                            <div th:if="${annonce.recrute}" class="badge">
+                                <i class="fas fa-bolt"></i> Recrutement actif
+                            </div>
+                        </div>
+
+                        <div class="annonce-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span th:text="${annonce.localisation != null ? annonce.localisation : 'Non spécifié'}">Localisation</span>
+                            </div>
+                            <div class="meta-item" th:if="${annonce.anneesExperienceRequises != null and annonce.anneesExperienceRequises > 0}">
+                                <i class="fas fa-chart-line"></i>
+                                <span th:text="${annonce.anneesExperienceRequises} + ' ans expérience'">Expérience</span>
+                            </div>
+                            <div class="meta-item" th:if="${annonce.diplomeRequis != null}">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span th:text="${annonce.diplomeRequis.niveau != null ? annonce.diplomeRequis.niveau : 'Diplôme non spécifié'}">Diplôme</span>
+                            </div>
+                            <div class="meta-item" th:if="${annonce.langueRequise != null}">
+                                <i class="fas fa-globe"></i>
+                                <span th:text="${annonce.langueRequise.nom}">Langue</span>
+                            </div>
+                        </div>
+
+                        <p class="annonce-description">
+                            <span th:if="${annonce.description != null}" 
+                                  th:text="${#strings.length(annonce.description) > 150 ? #strings.substring(annonce.description, 0, 150) + '...' : annonce.description}">
+                                Description de l'annonce...
+                            </span>
+                            <span th:if="${annonce.description == null}">
+                                Description non disponible
+                            </span>
+                        </p>
+
+                        <!-- Informations supplémentaires -->
+                        <div class="annonce-meta" th:if="${annonce.niveauLangueMinimum != null or annonce.dateFin != null}">
+                            <div class="meta-item" th:if="${annonce.niveauLangueMinimum != null}">
+                                <i class="fas fa-language"></i>
+                                <span th:text="'Niveau ' + ${annonce.niveauLangueMinimum}">Niveau langue</span>
+                            </div>
+                            <div class="meta-item" th:if="${annonce.dateFin != null}">
+                                <i class="fas fa-clock"></i>
+                                <span th:text="'Expire le ' + ${#temporals.format(annonce.dateFin, 'dd/MM/yyyy')}">Date fin</span>
+                            </div>
+                        </div>
+
+                        <div class="annonce-footer">
+                            <div class="annonce-date">
+                                Publiée le <span th:text="${#temporals.format(annonce.datePublication, 'dd/MM/yyyy')}">date</span>
+                            </div>
+                            
+                            <div class="btn-group">
+                                <a th:href="@{'/annonces/' + ${annonce.id}}" class="btn btn-secondary">
+                                    <i class="fas fa-info-circle"></i> Détails
+                                </a>
+                                <a th:href="@{'/postuler/' + ${annonce.id}}" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane"></i> Postuler
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Empty States -->
+            <div th:if="${annonces == null}" class="empty-state">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Erreur de chargement</h3>
+                <p>Impossible de charger les annonces pour le moment.</p>
+            </div>
+
+            <div th:if="${annonces != null and annonces.empty}" class="empty-state">
+                <i class="fas fa-search"></i>
+                <h3>Aucune offre disponible</h3>
+                <p>Aucune annonce ne correspond à votre recherche pour le moment.</p>
+                <p style="margin-top: 1rem;">
+                    <a th:href="@{'/'}" onclick="resetFilters()" style="padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.4rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+                        <i class="fas fa-sync"></i> Réinitialiser les filtres
+                    </a>
+                </p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <h3>JobMatch</h3>
+                <p>Votre plateforme de recrutement professionnelle</p>
+                <div class="footer-links">
+                    <a href="#">Mentions légales</a>
+                    <a href="#">Confidentialité</a>
+                    <a href="#">Contact</a>
+                </div>
+                <p>&copy; 2024 JobMatch. Tous droits réservés.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const redirect = document.querySelector('meta[http-equiv="refresh"]');
+    if (!redirect) {
+      const url = new URL(window.location);
+      const redirectPage = url.searchParams.get('redirect');
+      if (redirectPage) {
+        setTimeout(() => {
+          window.location.href = redirectPage;
+        }, 1000);
+      }
+    }
+  });
+</script>
+</body>
+
+</html>

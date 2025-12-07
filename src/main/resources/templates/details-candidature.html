@@ -1,0 +1,27 @@
+<div th:fragment="details">
+    <div th:if="${candidature}">
+        <h6 th:text="${candidature.annonce.titre}">Titre de l'annonce</h6>
+        <p th:text="${candidature.annonce.description}">Description...</p>
+        
+        <h6>Historique du statut</h6>
+        <div class="timeline">
+            <div th:each="histo : ${historique}" class="timeline-item">
+                <strong th:text="${histo.nouveauStatut}">EN_ATTENTE</strong>
+                <br>
+                <small th:text="${histo.motifChangement}">Candidature déposée</small>
+                <br>
+                <small class="text-muted" th:text="${#temporals.format(histo.dateChangement, 'dd/MM/yyyy HH:mm')}">15/01/2024 10:30</small>
+            </div>
+        </div>
+        
+        <div th:if="${candidature.statut == 'ENTRETIEN'}">
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-calendar-alt"></i>
+                <strong>Entretien programmé</strong>
+                <div th:if="${candidature.entretiens != null and !candidature.entretiens.isEmpty()}">
+                    <span th:text="${candidature.entretiens[0].dateTimeDebut}">Date de l'entretien</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

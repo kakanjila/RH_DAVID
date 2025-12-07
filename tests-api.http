@@ -1,0 +1,160 @@
+### BASE URL
+@host = http://localhost:8081
+
+############################################################
+### A. GESTION DU PERSONNEL
+############################################################
+
+### A.1 Créer un employé
+POST {{host}}/api/employees
+Content-Type: application/json
+
+{
+  "firstName": "D",
+  "lastName": "D",
+  "email": "d.dupont2@example.com",
+  "phoneNumber": "+261320000001",
+  "address": "Antananarivo",
+  "cinNumber": "CIN999999",
+  "position": "Développeur Java",
+  "category": "TECHNICIEN",
+  "hireDate": "2025-01-01"
+}
+
+### A.2 Lister tous les employés
+GET {{host}}/api/employees
+
+### A.3 Récupérer un employé par id
+GET {{host}}/api/employees/1
+
+### A.4 Créer un contrat de travail
+POST {{host}}/api/contracts
+Content-Type: application/json
+
+{
+  "employee": { "id": 4 },
+  "contractType": "CDI",
+  "startDate": "2025-01-01",
+  "endDate": null,
+  "trialPeriodDays": 90,
+  "baseSalary": 1500000,
+  "position": "Développeur Java",
+  "department": "IT",
+  "notes": "Contrat initial"
+}
+
+### A.5 Lister les contrats d'un employé (historique)
+GET {{host}}/api/contracts/employee/4
+
+### A.6 Lister les contrats actifs
+GET {{host}}/api/contracts/active
+
+
+############################################################
+### B. GESTION DES ABSENCES ET CONGÉS
+############################################################
+
+### B.1 Créer une demande de congé (Employee / LeaveRequest)
+POST {{host}}/api/leave-requests
+Content-Type: application/json
+
+{
+  "employee": { "id": 4 },
+  "leaveType": "PAID_LEAVE",
+  "startDate": "2025-06-01",
+  "endDate": "2025-06-05",
+  "reason": "Vacances annuelles"
+}
+
+### B.2 Lister les demandes de congé
+GET {{host}}/api/leave-requests
+
+### B.3 Approuver une demande de congé (id = 1) par employé 2
+POST {{host}}/api/leave-requests/4/approve?approvedById=4
+
+### B.4 Rejeter une demande de congé (id = 2)
+POST {{host}}/api/leave-requests/2/reject?rejectedById=2&comment=Non%20disponible
+
+### B.5 Soldes de congés pour un employé (année courante)
+GET {{host}}/api/leave-requests/employee/1/balances
+
+### B.6 Soldes de congés pour un employé en 2025
+GET {{host}}/api/leave-requests/employee/1/balances?year=2025
+
+### B.7 Alertes congés non validés depuis plus de 7 jours
+GET {{host}}/api/leave-requests/alerts/pending?days=7
+
+### B.8 Lister les absences et retards (Presence RH)
+GET {{host}}/api/rh/absences
+
+### B.9 Vérifier alerte d'absences répétées pour un profil (id = 1)
+GET {{host}}/api/rh/absences/alertes/1
+
+### B.10 Congés validés pour calendrier (profil 1)
+GET {{host}}/api/rh/conges/calendrier/1
+
+
+############################################################
+### C. GESTION DU TEMPS ET DES PRÉSENCES
+############################################################
+
+### C.1 Pointage entrée (check-in)
+POST {{host}}/api/attendances/check-in?employeeId=1
+
+### C.2 Pointage sortie (check-out) pour un enregistrement (id à adapter)
+POST {{host}}/api/attendances/check-out/1
+
+### C.3 Lister les présences d'un employé sur une plage de dates
+GET {{host}}/api/attendances/employee/1?startDate=2025-02-01&endDate=2025-02-28
+
+### C.4 Lister les présences mensuelles (brut, ligne par jour)
+GET {{host}}/api/attendances/monthly?employeeId=1&year=2025&month=2
+
+### C.5 Relevé mensuel agrégé (rapport de présence)
+GET {{host}}/api/attendances/report/monthly?employeeId=1&year=2025&month=2
+
+
+############################################################
+### D. GESTION DE LA PAIE (BASE)
+############################################################
+
+### D.1 Paramétrage des taux (à insérer dans la BDD, exemple SQL)
+# (à exécuter dans MySQL)
+# INSERT INTO payroll_config (cnaps_rate, ostie_rate, irsa_rate)
+# VALUES (5.0, 1.0, 20.0);
+
+### D.2 Créer une fiche de paie pour un employé
+POST http://localhost:8081/api/payrolls
+Content-Type: application/json
+
+{
+  "employee": { "id": 1 },
+  "period": "2025-02",
+  "baseSalary": 1500000,
+  "overtimePay": 50000,
+  "bonus": 100000,
+  "commissions": 0,
+  "otherEarnings": 0,
+  "otherDeductions": 0,
+  "paidLeaveDays": 2,
+  "unpaidLeaveDays": 1,
+  "leaveDeduction": 30000,
+  "notes": "Paie calculée à partir des présences et congés"
+}
+
+### D.3 Lister toutes les fiches de paie
+GET {{host}}/api/payrolls
+
+### D.4 Fiches de paie pour un employé
+GET {{host}}/api/payrolls/employee/1
+
+### D.5 Fiches de paie pour une période (année/mois)
+GET {{host}}/api/payrolls/period?year=2025&month=2
+
+### D.6 Export CSV des fiches de paie pour une période
+GET {{host}}/api/payrolls/export?year=2025&month=2
+Accept: text/csv
+
+GET /api/payrolls/export/employee?employeeId=4&year=2025&month=02
+Accept: text/csv
+

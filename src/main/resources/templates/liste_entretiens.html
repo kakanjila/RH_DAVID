@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Entretiens - RH</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .entretien-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .entretien-table th,
+        .entretien-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .entretien-table th {
+            background: #34495e;
+            color: white;
+        }
+        
+        .entretien-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .statut {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .statut-eleve {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .statut-moyen {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .statut-faible {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style> 
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Liste des Entretiens à Planifier</h1>
+        
+        <!-- Messages -->
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        
+        <table class="entretien-table">
+            <thead>
+                <tr>
+                    <th>Candidat</th>
+                    <th>Annonce</th>
+                    <th>Date Entretien</th>
+                    <th>Heure</th>
+                    <th>Lieu</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="entretien : ${entretiens}">
+                    <td th:text="${entretien.candidature.profil.prenom + ' ' + entretien.candidature.profil.nom}">
+                        Jean Dupont
+                    </td>
+                    <td th:text="${entretien.candidature.annonce.titre}">
+                        Développeur Fullstack
+                    </td>
+                    <td th:text="${#temporals.format(entretien.datetimeDebut, 'dd/MM/yyyy')}">
+                        15/12/2024
+                    </td>
+                    <td th:text="${#temporals.format(entretien.datetimeDebut, 'HH:mm') + ' - ' + #temporals.format(entretien.datetimeFin, 'HH:mm')}">
+                        09:00 - 10:00
+                    </td>
+                    <td th:text="${entretien.lieu}">En ligne</td>
+                    <td>
+                        <span th:if="${entretien.statut}" 
+                              th:classappend="'statut statut-' + ${entretien.statut}"
+                              th:text="${entretien.statut}">
+                            moyen
+                        </span>
+                        <span th:unless="${entretien.statut}" class="statut">À évaluer</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/entretien/evaluation/} + ${entretien.id}" 
+                           class="btn btn-primary">
+                            📝 Évaluer
+                        </a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div th:if="${#lists.isEmpty(entretiens)}" style="text-align: center; padding: 40px;">
+            <p>Aucun entretien à planifier pour le moment.</p>
+        </div>
+    </div>
+</body>
+</html>

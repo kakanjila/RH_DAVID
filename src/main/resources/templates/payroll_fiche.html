@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Fiche de paie</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .container { width: 900px; margin: 0 auto; }
+        h1 { text-align: center; margin-bottom: 5px; }
+        h2 { text-align: center; margin-top: 0; font-size: 16px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 6px 8px; font-size: 12px; }
+        th { background-color: #f0f0f0; }
+        .right { text-align: right; }
+        .section-title { background-color: #e0e0e0; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>FICHE DE PAIE</h1>
+    <h2 th:text="'ARRETE AU ' + ${payroll.period}"></h2>
+
+    <table>
+        <tr>
+            <th colspan="2">Informations employé</th>
+            <th colspan="2">Informations paie</th>
+        </tr>
+        <tr>
+            <td>Nom et Prénoms</td>
+            <td th:text="${employee != null} ? ${employee.firstName} + ' ' + ${employee.lastName} : ''"></td>
+            <td>Période</td>
+            <td th:text="${payroll.period}"></td>
+        </tr>
+        <tr>
+            <td>Fonction</td>
+            <td th:text="${employee != null} ? ${employee.position} : ''"></td>
+            <td>Salaire de base</td>
+            <td class="right" th:text="${#numbers.formatDecimal(payroll.baseSalary, 0, 'COMMA', 0, 'SPACE')}"></td>
+        </tr>
+        <tr>
+            <td>Date d'embauche</td>
+            <td th:text="${employee != null} ? ${employee.hireDate} : ''"></td>
+            <td>Statut fiche</td>
+            <td th:text="${payroll.status}"></td>
+        </tr>
+    </table>
+
+    <table>
+        <tr class="section-title">
+            <td>Désignations</td>
+            <td class="right">Montant</td>
+        </tr>
+        <tr>
+            <td>Salaire de base</td>
+            <td class="right" th:text="${payroll.baseSalary}"></td>
+        </tr>
+        <tr>
+            <td>Heures supplémentaires / primes</td>
+            <td class="right" th:text="${payroll.overtimePay + payroll.bonus + payroll.commissions + payroll.otherEarnings}"></td>
+        </tr>
+        <tr>
+            <td>Autres gains</td>
+            <td class="right" th:text="${payroll.otherEarnings}"></td>
+        </tr>
+        <tr>
+            <td class="section-title">Salaire brut</td>
+            <td class="right section-title" th:text="${payroll.grossSalary}"></td>
+        </tr>
+        <tr>
+            <td>Retenue CNaPS</td>
+            <td class="right" th:text="${payroll.cnaps}"></td>
+        </tr>
+        <tr>
+            <td>Retenue OSTIE</td>
+            <td class="right" th:text="${payroll.ostie}"></td>
+        </tr>
+        <tr>
+            <td>IRSA</td>
+            <td class="right" th:text="${payroll.irsa}"></td>
+        </tr>
+        <tr>
+            <td>Autres retenues</td>
+            <td class="right" th:text="${payroll.socialSecurity + payroll.otherDeductions + payroll.leaveDeduction}"></td>
+        </tr>
+        <tr>
+            <td class="section-title">Total des retenues</td>
+            <td class="right section-title" th:text="${payroll.totalDeductions}"></td>
+        </tr>
+        <tr>
+            <td class="section-title">Net à payer</td>
+            <td class="right section-title" th:text="${payroll.netSalary}"></td>
+        </tr>
+    </table>
+
+    <p style="margin-top: 40px; font-size: 11px;">
+        Notes : <span th:text="${payroll.notes}"></span>
+    </p>
+</div>
+</body>
+</html>

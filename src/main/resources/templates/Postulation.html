@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JobMatch - Postuler à l'offre</title>
+    <!-- Ajout de SheetJS pour la lecture des fichiers Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+      /* ===== STYLES EXISTANTS ===== */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #2d3748;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        display: flex;
+        gap: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .annonce-section {
+        flex: 1;
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+      }
+
+      .form-section {
+        flex: 2;
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 2.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 2rem;
+      }
+
+      .annonce-titre {
+        font-size: 1.8rem;
+        color: #2d3748;
+        margin-bottom: 1rem;
+        border-bottom: 3px solid #667eea;
+        padding-bottom: 0.5rem;
+      }
+
+      .annonce-description {
+        margin-bottom: 1.5rem;
+        line-height: 1.8;
+      }
+
+      .critères {
+        background: #f7fafc;
+        padding: 1.5rem;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+      }
+
+      .critère-item {
+        margin-bottom: 1rem;
+        padding: 0.5rem 0;
+      }
+
+      .critère-label {
+        font-weight: 600;
+        color: #4a5568;
+      }
+
+      .critère-valeur {
+        color: #2d3748;
+      }
+
+      /* Styles du formulaire (conservés) */
+      fieldset {
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        transition: border-color 0.3s;
+      }
+      fieldset:hover {
+        border-color: #667eea;
+      }
+
+      legend {
+        font-weight: 600;
+        font-size: 1.2rem;
+        padding: 0 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #4a5568;
+      }
+      label:after {
+        content: " *";
+        color: #e53e3e;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 0.8rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .diplome-item,
+      .experience-item,
+      .langue-item {
+        background: #f7fafc;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #667eea;
+        position: relative;
+      }
+
+      .remove-btn {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        background: #e53e3e;
+        color: white;
+        border: none;
+        padding: 0.4rem 0.8rem;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.8rem;
+      }
+
+      .btn-add {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.8rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 1rem;
+      }
+      .btn-add:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      }
+
+      .actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 2px solid #e2e8f0;
+      }
+
+      .actions button {
+        padding: 0.8rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .actions button[type="submit"] {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: white;
+      }
+
+      .actions button:nth-child(2) {
+        background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        color: white;
+      }
+
+      .actions button[type="reset"] {
+        background: #e53e3e;
+        color: white;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          flex-direction: column;
+        }
+        .annonce-section {
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Postuler à l'offre</h1>
+
+    <div class="container">
+      <!-- Section Annonce -->
+      <div class="annonce-section">
+        <h2 class="annonce-titre" th:text="${annonce.titre}">
+          Titre de l'annonce
+        </h2>
+
+        <div class="annonce-description" th:text="${annonce.description}">
+          Description de l'annonce...
+        </div>
+
+        <div class="critères">
+          <h3>Critères requis :</h3>
+
+          <div class="critère-item" th:if="${annonce.diplomeRequis}">
+            <span class="critère-label">Diplôme requis :</span>
+            <span
+              class="critère-valeur"
+              th:text="${annonce.diplomeRequis.niveau.libelle}"
+              >Bac+5</span
+            >
+          </div>
+
+          <div
+            class="critère-item"
+            th:if="${annonce.anneesExperienceRequises > 0}"
+          >
+            <span class="critère-label">Expérience requise :</span>
+            <span
+              class="critère-valeur"
+              th:text="${annonce.anneesExperienceRequises} + ' ans'"
+              >3 ans</span
+            >
+          </div>
+
+          <div class="critère-item" th:if="${annonce.langueRequise}">
+            <span class="critère-label">Langue requise :</span>
+            <span
+              class="critère-valeur"
+              th:text="${annonce.langueRequise.nom} + ' (' + ${annonce.niveauLangueMinimum.libelle} + ')'"
+            >
+              Anglais (Intermédiaire)
+            </span>
+          </div>
+
+          <div class="critère-item" th:if="${annonce.localisation}">
+            <span class="critère-label">Localisation :</span>
+            <span class="critère-valeur" th:text="${annonce.localisation}"
+              >Paris</span
+            >
+          </div>
+
+          <div class="critère-item">
+            <span class="critère-label">Date de fin :</span>
+            <span
+              class="critère-valeur"
+              th:text="${#temporals.format(annonce.dateFin, 'dd/MM/yyyy')}"
+              >31/12/2024</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Formulaire -->
+      <div class="form-section">
+        <form
+          th:action="@{'/profil/creer'}"
+          method="post"
+          enctype="multipart/form-data"
+          id="candidatureForm"
+        >
+          <!-- Informations Personnelles -->
+          <fieldset>
+            <legend>Informations Personnelles</legend>
+
+            <div>
+              <label for="nom">Nom *</label>
+              <input type="text" id="nom" name="nom" required />
+            </div>
+
+            <div>
+              <label for="prenom">Prénom *</label>
+              <input type="text" id="prenom" name="prenom" required />
+            </div>
+
+            <div>
+              <label for="ddn">Date de naissance *</label>
+              <input type="date" id="ddn" name="ddn" required />
+            </div>
+
+            <div>
+              <label for="email">Email *</label>
+              <input type="email" id="email" name="email" required />
+            </div>
+
+            <div>
+              <label for="telephone">Téléphone *</label>
+              <input type="tel" id="telephone" name="telephone" required />
+            </div>
+
+            <div>
+              <label for="localisation">Localisation *</label>
+              <input
+                type="text"
+                id="localisation"
+                name="localisation"
+                required
+              />
+            </div>
+
+            <div>
+              <label for="photo">Photo de profil *</label>
+              <input
+                type="file"
+                id="photo"
+                name="photo"
+                accept="image/*"
+                required
+              />
+            </div>
+          </fieldset>
+
+          <!-- Formation et Diplômes -->
+          <fieldset>
+            <legend>Formation et Diplômes *</legend>
+
+            <div id="diplomes-container">
+              <div class="diplome-item">
+                <div>
+                  <label>Diplôme *</label>
+                  <select name="diplomes" required>
+                    <option value="">Sélectionnez un diplôme</option>
+                    <option
+                      th:each="diplome : ${diplomes}"
+                      th:value="${diplome.id}"
+                      th:text="${diplome.branche.nom} + ' - ' + ${diplome.niveau.libelle}"
+                    ></option>
+                  </select>
+                </div>
+
+                <div>
+                  <label>Année d'obtention *</label>
+                  <input
+                    type="number"
+                    name="anneesDiplomes"
+                    min="1900"
+                    max="2030"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label>Établissement *</label>
+                  <input type="text" name="etablissementsDiplomes" required />
+                </div>
+
+                <button
+                  type="button"
+                  class="remove-btn"
+                  onclick="this.parentElement.remove()"
+                >
+                  Supprimer
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="btn-add" onclick="addDiplome()">
+              + Ajouter un autre diplôme
+            </button>
+          </fieldset>
+
+          <!-- Expérience Professionnelle -->
+          <fieldset>
+            <legend>Expérience Professionnelle *</legend>
+
+            <div id="experiences-container">
+              <div class="experience-item">
+                <div>
+                  <label>Poste *</label>
+                  <input type="text" name="poste" required />
+                </div>
+
+                <div>
+                  <label>Entreprise *</label>
+                  <input type="text" name="entreprise" required />
+                </div>
+
+                <div>
+                  <label>Date de début *</label>
+                  <input type="date" name="date_debut" required />
+                </div>
+
+                <div>
+                  <label>Date de fin</label>
+                  <input type="date" name="date_fin" />
+                  <small>(Laissez vide si poste actuel)</small>
+                </div>
+
+                <div>
+                  <label>Description *</label>
+                  <textarea name="Description" required></textarea>
+                </div>
+
+                <button
+                  type="button"
+                  class="remove-btn"
+                  onclick="this.parentElement.remove()"
+                >
+                  Supprimer
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="btn-add" onclick="addExperience()">
+              + Ajouter une autre expérience
+            </button>
+          </fieldset>
+
+          <!-- Compétences Linguistiques -->
+          <fieldset>
+            <legend>Compétences Linguistiques *</legend>
+
+            <div id="langues-container">
+              <div class="langue-item">
+                <div>
+                  <label>Langue *</label>
+                  <select name="langues" required>
+                    <option value="">Sélectionner une langue</option>
+                    <option
+                      th:each="langue : ${langues}"
+                      th:value="${langue.id}"
+                      th:text="${langue.nom}"
+                    ></option>
+                  </select>
+                </div>
+
+                <div>
+                  <label>Niveau *</label>
+                  <select name="niveauxLangues" required>
+                    <option value="">Sélectionnez un niveau</option>
+                    <option value="DEBUTANT">Débutant</option>
+                    <option value="INTERMEDIAIRE">Intermédiaire</option>
+                    <option value="AVANCE">Avancé</option>
+                    <option value="BILINGUE">Bilingue</option>
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  class="remove-btn"
+                  onclick="this.parentElement.remove()"
+                >
+                  Supprimer
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="btn-add" onclick="addLangue()">
+              + Ajouter une autre langue
+            </button>
+          </fieldset>
+
+          <!-- Import depuis fichier -->
+          <fieldset>
+            <legend>Import depuis un fichier (CSV ou Excel)</legend>
+
+            <div>
+              <label for="fileImport"
+                >Importer vos données depuis un fichier</label
+              >
+              <input
+                type="file"
+                id="fileImport"
+                name="fileImport"
+                accept=".csv,.xlsx,.xls"
+                onchange="handleFileImport(event)"
+              />
+              <small>Formats supportés: CSV, Excel (XLSX, XLS)</small>
+            </div>
+
+            <div
+              id="filePreview"
+              style="
+                display: none;
+                margin-top: 1rem;
+                padding: 1rem;
+                background: #f7fafc;
+                border-radius: 8px;
+              "
+            >
+              <h4 style="margin-bottom: 1rem">
+                Aperçu des données importées :
+              </h4>
+              <div id="previewContent"></div>
+              <button
+                type="button"
+                class="btn-add"
+                onclick="applyImportedData()"
+                style="margin-top: 1rem"
+              >
+                Appliquer les données au formulaire
+              </button>
+            </div>
+          </fieldset>
+
+          <!-- CV -->
+          <fieldset>
+            <legend>Curriculum Vitae *</legend>
+
+            <div>
+              <label for="cv">Télécharger votre CV *</label>
+              <input type="file" id="cv" name="cv" accept=".pdf" required />
+            </div>
+          </fieldset>
+
+          <!-- ID Annonce caché -->
+          <input type="hidden" name="id_annonce" th:value="${id_annonce}" />
+
+          <!-- Boutons de soumission -->
+          <div class="actions">
+            <button type="submit">Soumettre la candidature</button>
+            <button type="button" onclick="exportToExcel()">
+              Télécharger CV Excel
+            </button>
+            <button type="reset">Réinitialiser</button>
+            <a th:href="@{/annonces}">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      let diplomeCount = 1;
+      let experienceCount = 1;
+      let langueCount = 1;
+      let importedData = null;
+
+      // Fonctions pour ajouter des champs dynamiques (conservées)
+      function addDiplome() {
+        const container = document.getElementById("diplomes-container");
+        const newItem = document.createElement("div");
+        newItem.className = "diplome-item";
+        newItem.innerHTML = `
+                <div>
+                    <label>Diplôme *</label>
+                    <select name="diplomes" required>
+                        <option value="">Sélectionnez un diplôme</option>
+                        <option th:each="diplome : ${diplomes}" 
+                                th:value="${diplome.id}" 
+                                th:text="${diplome.branche.nom} + ' - ' + ${diplome.niveau.libelle}">
+                        </option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label>Année d'obtention *</label>
+                    <input type="number" name="anneesDiplomes" min="1900" max="2030" required>
+                </div>
+                
+                <div>
+                    <label>Établissement *</label>
+                    <input type="text" name="etablissementsDiplomes" required>
+                </div>
+                
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">Supprimer</button>
+            `;
+        container.appendChild(newItem);
+        diplomeCount++;
+      }
+
+      function addExperience() {
+        const container = document.getElementById("experiences-container");
+        const newItem = document.createElement("div");
+        newItem.className = "experience-item";
+        newItem.innerHTML = `
+                <div>
+                    <label>Poste *</label>
+                    <input type="text" name="poste" required>
+                </div>
+                
+                <div>
+                    <label>Entreprise *</label>
+                    <input type="text" name="entreprise" required>
+                </div>
+                
+                <div>
+                    <label>Date de début *</label>
+                    <input type="date" name="date_debut" required>
+                </div>
+                
+                <div>
+                    <label>Date de fin</label>
+                    <input type="date" name="date_fin">
+                    <small>(Laissez vide si poste actuel)</small>
+                </div>
+                
+                <div>
+                    <label>Description *</label>
+                    <textarea name="Description" required></textarea>
+                </div>
+                
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">Supprimer</button>
+            `;
+        container.appendChild(newItem);
+        experienceCount++;
+      }
+
+      function addLangue() {
+        const container = document.getElementById("langues-container");
+        const newItem = document.createElement("div");
+        newItem.className = "langue-item";
+        newItem.innerHTML = `
+                <div>
+                    <label>Langue *</label>
+                    <select name="langues" required>
+                        <option value="">Sélectionner une langue</option>
+                        <option th:each="langue : ${langues}" 
+                                th:value="${langue.id}" 
+                                th:text="${langue.nom}">
+                        </option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label>Niveau *</label>
+                    <select name="niveauxLangues" required>
+                        <option value="">Sélectionnez un niveau</option>
+                        <option value="DEBUTANT">Débutant</option>
+                        <option value="INTERMEDIAIRE">Intermédiaire</option>
+                        <option value="AVANCE">Avancé</option>
+                        <option value="BILINGUE">Bilingue</option>
+                    </select>
+                </div>
+                
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">Supprimer</button>
+            `;
+        container.appendChild(newItem);
+        langueCount++;
+      }
+
+      // ===== FONCTIONS D'IMPORT AMÉLIORÉES =====
+
+      // Fonction pour gérer l'import de fichiers (CSV et Excel)
+      function handleFileImport(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        console.log("Fichier sélectionné:", file.name, file.type);
+
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+          try {
+            let data;
+
+            // Vérifier le type de fichier
+            if (file.name.endsWith(".csv") || file.type === "text/csv") {
+              console.log("Traitement fichier CSV");
+              data = parseCSV(e.target.result);
+            } else if (
+              file.name.endsWith(".xlsx") ||
+              file.name.endsWith(".xls") ||
+              file.type.includes("spreadsheet") ||
+              file.type.includes("excel")
+            ) {
+              console.log("Traitement fichier Excel");
+              data = parseExcel(e.target.result);
+            } else {
+              throw new Error("Format de fichier non supporté");
+            }
+
+            console.log("Données importées:", data);
+            importedData = data;
+            displayFilePreview(data);
+          } catch (error) {
+            console.error("Erreur import fichier:", error);
+            alert("Erreur lors de la lecture du fichier: " + error.message);
+          }
+        };
+
+        reader.onerror = function (error) {
+          console.error("Erreur lecture fichier:", error);
+          alert("Erreur lors de la lecture du fichier");
+        };
+
+        // Lire le fichier selon son type
+        if (file.name.endsWith(".csv") || file.type === "text/csv") {
+          reader.readAsText(file, "UTF-8");
+        } else {
+          reader.readAsArrayBuffer(file);
+        }
+      }
+
+      // Fonction pour parser les fichiers Excel
+      function parseExcel(arrayBuffer) {
+        console.log("Début parsing Excel...");
+
+        const data = {
+          informations: {},
+          diplomes: [],
+          experiences: [],
+          langues: [],
+        };
+
+        try {
+          // Lire le fichier Excel
+          const workbook = XLSX.read(arrayBuffer, { type: "array" });
+          console.log("Feuilles Excel:", workbook.SheetNames);
+
+          // Parcourir chaque feuille
+          workbook.SheetNames.forEach((sheetName) => {
+            const worksheet = workbook.Sheets[sheetName];
+            const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+            console.log(`Données feuille "${sheetName}":`, jsonData);
+
+            processExcelData(jsonData, data, sheetName);
+          });
+        } catch (error) {
+          console.error("Erreur parsing Excel:", error);
+          throw new Error("Format Excel invalide: " + error.message);
+        }
+
+        console.log("Données Excel finales:", data);
+        return data;
+      }
+
+      // Fonction pour traiter les données Excel
+      function processExcelData(jsonData, data, sheetName) {
+        let currentSection = "";
+
+        jsonData.forEach((row, rowIndex) => {
+          // Ignorer les lignes vides
+          if (!row || row.length === 0 || row.every((cell) => !cell)) return;
+
+          const firstCell = row[0]
+            ? row[0].toString().toUpperCase().trim()
+            : "";
+
+          // Détection des sections
+          if (firstCell.includes("INFORMATIONS")) {
+            currentSection = "informations";
+            return;
+          } else if (
+            firstCell.includes("DIPLÔME") ||
+            firstCell.includes("DIPLOME") ||
+            firstCell.includes("FORMATION")
+          ) {
+            currentSection = "diplomes";
+            return;
+          } else if (
+            firstCell.includes("EXPÉRIENCE") ||
+            firstCell.includes("EXPERIENCE")
+          ) {
+            currentSection = "experiences";
+            return;
+          } else if (firstCell.includes("LANGUE")) {
+            currentSection = "langues";
+            return;
+          } else if (
+            firstCell.includes("SECTION") ||
+            firstCell.includes("TITRE")
+          ) {
+            return; // Ignorer les en-têtes de section
+          }
+
+          // Traitement des données selon la section
+          switch (currentSection) {
+            case "informations":
+              if (row.length >= 2 && row[0] && row[1]) {
+                const key = row[0]
+                  .toString()
+                  .toLowerCase()
+                  .replace(/ /g, "_")
+                  .replace(/é/g, "e")
+                  .replace(/è/g, "e")
+                  .replace(/ê/g, "e");
+                data.informations[key] = row[1].toString();
+                console.log(`Info Excel: ${key} = ${row[1]}`);
+              }
+              break;
+
+            case "diplomes":
+              if (row.length >= 1 && row[0] && !firstCell.includes("DIPLÔME")) {
+                data.diplomes.push({
+                  diplome: row[0] ? row[0].toString() : "",
+                  annee: row[1] ? row[1].toString() : "",
+                  etablissement: row[2] ? row[2].toString() : "",
+                });
+                console.log(`Diplôme Excel: ${row[0]}`);
+              }
+              break;
+
+            case "experiences":
+              if (
+                row.length >= 2 &&
+                row[0] &&
+                row[1] &&
+                !firstCell.includes("POSTE")
+              ) {
+                data.experiences.push({
+                  poste: row[0] ? row[0].toString() : "",
+                  entreprise: row[1] ? row[1].toString() : "",
+                  date_debut: row[2] ? formatExcelDate(row[2]) : "",
+                  date_fin: row[3] ? formatExcelDate(row[3]) : "",
+                  description: row[4] ? row[4].toString() : "",
+                });
+                console.log(`Expérience Excel: ${row[0]} chez ${row[1]}`);
+              }
+              break;
+
+            case "langues":
+              if (
+                row.length >= 2 &&
+                row[0] &&
+                row[1] &&
+                !firstCell.includes("LANGUE")
+              ) {
+                data.langues.push({
+                  langue: row[0] ? row[0].toString() : "",
+                  niveau: row[1] ? row[1].toString() : "",
+                });
+                console.log(`Langue Excel: ${row[0]} (${row[1]})`);
+              }
+              break;
+          }
+        });
+      }
+
+      // Fonction pour formater les dates Excel
+      function formatExcelDate(excelValue) {
+        if (!excelValue) return "";
+
+        // Si c'est déjà une string, la retourner
+        if (typeof excelValue === "string") return excelValue;
+
+        // Si c'est un nombre (format Excel), le convertir
+        if (typeof excelValue === "number") {
+          const date = XLSX.SSF.parse_date_code(excelValue);
+          if (date) {
+            return `${date.y}-${String(date.m).padStart(2, "0")}-${String(
+              date.d
+            ).padStart(2, "0")}`;
+          }
+        }
+
+        return excelValue.toString();
+      }
+
+      // Fonction pour parser le CSV (version améliorée)
+      function parseCSV(csvText) {
+        console.log("Début parsing CSV...");
+        const lines = csvText.split("\n").filter((line) => line.trim() !== "");
+        console.log("Lignes CSV trouvées:", lines.length);
+
+        const data = {
+          informations: {},
+          diplomes: [],
+          experiences: [],
+          langues: [],
+        };
+
+        let currentSection = "";
+
+        lines.forEach((line, index) => {
+          console.log(`Ligne ${index}:`, line);
+
+          // Essayer différents séparateurs
+          let cells;
+          if (line.includes("\t")) {
+            cells = line.split("\t").map((cell) => cell.trim());
+          } else if (line.includes(";")) {
+            cells = line.split(";").map((cell) => cell.trim());
+          } else {
+            cells = line.split(",").map((cell) => cell.trim());
+          }
+
+          console.log(`Cellules ligne ${index}:`, cells);
+
+          // Détection des sections
+          const firstCell = cells[0] ? cells[0].toUpperCase() : "";
+
+          if (firstCell.includes("INFORMATIONS")) {
+            currentSection = "informations";
+            return;
+          } else if (
+            firstCell.includes("DIPLÔME") ||
+            firstCell.includes("DIPLOME") ||
+            firstCell.includes("FORMATION")
+          ) {
+            currentSection = "diplomes";
+            return;
+          } else if (
+            firstCell.includes("EXPÉRIENCE") ||
+            firstCell.includes("EXPERIENCE")
+          ) {
+            currentSection = "experiences";
+            return;
+          } else if (firstCell.includes("LANGUE")) {
+            currentSection = "langues";
+            return;
+          }
+
+          // Traitement des données selon la section
+          switch (currentSection) {
+            case "informations":
+              if (cells.length >= 2 && cells[0] && cells[1]) {
+                const key = cells[0]
+                  .toLowerCase()
+                  .replace(/ /g, "_")
+                  .replace(/é/g, "e")
+                  .replace(/è/g, "e");
+                data.informations[key] = cells[1];
+                console.log(`Info CSV: ${key} = ${cells[1]}`);
+              }
+              break;
+
+            case "diplomes":
+              if (
+                cells.length >= 1 &&
+                cells[0] &&
+                !firstCell.includes("DIPLÔME")
+              ) {
+                data.diplomes.push({
+                  diplome: cells[0],
+                  annee: cells[1] || "",
+                  etablissement: cells[2] || "",
+                });
+                console.log(`Diplôme CSV: ${cells[0]}`);
+              }
+              break;
+
+            case "experiences":
+              if (
+                cells.length >= 2 &&
+                cells[0] &&
+                cells[1] &&
+                !firstCell.includes("POSTE")
+              ) {
+                data.experiences.push({
+                  poste: cells[0],
+                  entreprise: cells[1],
+                  date_debut: cells[2] || "",
+                  date_fin: cells[3] || "",
+                  description: cells[4] || "",
+                });
+                console.log(`Expérience CSV: ${cells[0]} chez ${cells[1]}`);
+              }
+              break;
+
+            case "langues":
+              if (
+                cells.length >= 2 &&
+                cells[0] &&
+                cells[1] &&
+                !firstCell.includes("LANGUE")
+              ) {
+                data.langues.push({
+                  langue: cells[0],
+                  niveau: cells[1],
+                });
+                console.log(`Langue CSV: ${cells[0]} (${cells[1]})`);
+              }
+              break;
+          }
+        });
+
+        console.log("Données CSV finales:", data);
+        return data;
+      }
+
+      // Fonction pour afficher l'aperçu
+      function displayFilePreview(data) {
+        const previewDiv = document.getElementById("filePreview");
+        const contentDiv = document.getElementById("previewContent");
+
+        let html =
+          '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">';
+
+        // Informations personnelles
+        html +=
+          '<div><strong>Informations Personnelles:</strong><ul style="margin-top: 0.5rem;">';
+        for (const [key, value] of Object.entries(data.informations)) {
+          if (value) html += `<li><strong>${key}:</strong> ${value}</li>`;
+        }
+        html += "</ul></div>";
+
+        // Diplômes
+        html +=
+          '<div><strong>Diplômes:</strong><ul style="margin-top: 0.5rem;">';
+        data.diplomes.forEach((diplome) => {
+          html += `<li><strong>${diplome.diplome}</strong> - ${diplome.annee} (${diplome.etablissement})</li>`;
+        });
+        if (data.diplomes.length === 0) html += "<li>Aucun diplôme trouvé</li>";
+        html += "</ul></div>";
+
+        // Expériences
+        html +=
+          '<div><strong>Expériences:</strong><ul style="margin-top: 0.5rem;">';
+        data.experiences.forEach((exp) => {
+          html += `<li><strong>${exp.poste}</strong> chez ${exp.entreprise}</li>`;
+        });
+        if (data.experiences.length === 0)
+          html += "<li>Aucune expérience trouvée</li>";
+        html += "</ul></div>";
+
+        // Langues
+        html +=
+          '<div><strong>Langues:</strong><ul style="margin-top: 0.5rem;">';
+        data.langues.forEach((langue) => {
+          html += `<li><strong>${langue.langue}</strong> (${langue.niveau})</li>`;
+        });
+        if (data.langues.length === 0) html += "<li>Aucune langue trouvée</li>";
+        html += "</ul></div>";
+
+        html += "</div>";
+
+        contentDiv.innerHTML = html;
+        previewDiv.style.display = "block";
+      }
+
+      // Fonction pour appliquer les données importées
+      function applyImportedData() {
+        if (!importedData) {
+          alert("Veuillez d'abord importer un fichier");
+          return;
+        }
+
+        try {
+          fillFormWithImportedData(importedData);
+          document.getElementById("filePreview").style.display = "none";
+          alert(
+            "Données appliquées avec succès! Vous pouvez maintenant soumettre le formulaire."
+          );
+        } catch (error) {
+          alert("Erreur lors de l'application des données: " + error.message);
+        }
+      }
+
+      // Fonction pour remplir le formulaire avec les données importées
+      function fillFormWithImportedData(data) {
+        console.log("Remplissage du formulaire avec:", data);
+
+        // Informations personnelles
+        if (data.informations.nom) {
+          document.querySelector('input[name="nom"]').value =
+            data.informations.nom;
+        }
+        if (data.informations.prenom || data.informations.prénom) {
+          const prenom = data.informations.prenom || data.informations.prénom;
+          document.querySelector('input[name="prenom"]').value = prenom;
+        }
+        if (data.informations.date_de_naissance || data.informations.ddn) {
+          const ddn =
+            data.informations.date_de_naissance || data.informations.ddn;
+          document.querySelector('input[name="ddn"]').value = ddn;
+        }
+        if (data.informations.email) {
+          document.querySelector('input[name="email"]').value =
+            data.informations.email;
+        }
+        if (data.informations.telephone || data.informations.téléphone) {
+          const tel =
+            data.informations.telephone || data.informations.téléphone;
+          document.querySelector('input[name="telephone"]').value = tel;
+        }
+        if (data.informations.localisation) {
+          document.querySelector('input[name="localisation"]').value =
+            data.informations.localisation;
+        }
+
+        // Diplômes
+        if (data.diplomes.length > 0) {
+          const diplomesContainer =
+            document.getElementById("diplomes-container");
+          // Supprimer tous les diplômes existants sauf le premier
+          while (diplomesContainer.children.length > 1) {
+            diplomesContainer.removeChild(diplomesContainer.lastChild);
+          }
+
+          // Remplir le premier diplôme
+          const firstDiplome = data.diplomes[0];
+          const diplomeSelect = diplomesContainer.querySelector(
+            'select[name="diplomes"]'
+          );
+          const anneeInput = diplomesContainer.querySelector(
+            'input[name="anneesDiplomes"]'
+          );
+          const etablissementInput = diplomesContainer.querySelector(
+            'input[name="etablissementsDiplomes"]'
+          );
+
+          // Trouver l'option correspondant au diplôme
+          if (firstDiplome.diplome) {
+            for (let option of diplomeSelect.options) {
+              if (option.text.includes(firstDiplome.diplome)) {
+                diplomeSelect.value = option.value;
+                break;
+              }
+            }
+          }
+
+          if (firstDiplome.annee) anneeInput.value = firstDiplome.annee;
+          if (firstDiplome.etablissement)
+            etablissementInput.value = firstDiplome.etablissement;
+
+          // Ajouter les autres diplômes
+          for (let i = 1; i < data.diplomes.length; i++) {
+            addDiplome();
+            const diplomeItem =
+              diplomesContainer.children[diplomesContainer.children.length - 1];
+            const dipSelect = diplomeItem.querySelector(
+              'select[name="diplomes"]'
+            );
+            const annInput = diplomeItem.querySelector(
+              'input[name="anneesDiplomes"]'
+            );
+            const etabInput = diplomeItem.querySelector(
+              'input[name="etablissementsDiplomes"]'
+            );
+
+            if (data.diplomes[i].diplome) {
+              for (let option of dipSelect.options) {
+                if (option.text.includes(data.diplomes[i].diplome)) {
+                  dipSelect.value = option.value;
+                  break;
+                }
+              }
+            }
+
+            if (data.diplomes[i].annee) annInput.value = data.diplomes[i].annee;
+            if (data.diplomes[i].etablissement)
+              etabInput.value = data.diplomes[i].etablissement;
+          }
+        }
+
+        // Expériences
+        if (data.experiences.length > 0) {
+          const experiencesContainer = document.getElementById(
+            "experiences-container"
+          );
+          while (experiencesContainer.children.length > 1) {
+            experiencesContainer.removeChild(experiencesContainer.lastChild);
+          }
+
+          const firstExp = data.experiences[0];
+          const posteInput = experiencesContainer.querySelector(
+            'input[name="poste"]'
+          );
+          const entrepriseInput = experiencesContainer.querySelector(
+            'input[name="entreprise"]'
+          );
+          const dateDebutInput = experiencesContainer.querySelector(
+            'input[name="date_debut"]'
+          );
+          const dateFinInput = experiencesContainer.querySelector(
+            'input[name="date_fin"]'
+          );
+          const descriptionTextarea = experiencesContainer.querySelector(
+            'textarea[name="Description"]'
+          );
+
+          if (firstExp.poste) posteInput.value = firstExp.poste;
+          if (firstExp.entreprise) entrepriseInput.value = firstExp.entreprise;
+          if (firstExp.date_debut) dateDebutInput.value = firstExp.date_debut;
+          if (firstExp.date_fin) dateFinInput.value = firstExp.date_fin;
+          if (firstExp.description)
+            descriptionTextarea.value = firstExp.description;
+
+          for (let i = 1; i < data.experiences.length; i++) {
+            addExperience();
+            const expItem =
+              experiencesContainer.children[
+                experiencesContainer.children.length - 1
+              ];
+            const posteInp = expItem.querySelector('input[name="poste"]');
+            const entrepriseInp = expItem.querySelector(
+              'input[name="entreprise"]'
+            );
+            const dateDebInp = expItem.querySelector(
+              'input[name="date_debut"]'
+            );
+            const dateFinInp = expItem.querySelector('input[name="date_fin"]');
+            const descText = expItem.querySelector(
+              'textarea[name="Description"]'
+            );
+
+            if (data.experiences[i].poste)
+              posteInp.value = data.experiences[i].poste;
+            if (data.experiences[i].entreprise)
+              entrepriseInp.value = data.experiences[i].entreprise;
+            if (data.experiences[i].date_debut)
+              dateDebInp.value = data.experiences[i].date_debut;
+            if (data.experiences[i].date_fin)
+              dateFinInp.value = data.experiences[i].date_fin;
+            if (data.experiences[i].description)
+              descText.value = data.experiences[i].description;
+          }
+        }
+
+        // Langues
+        if (data.langues.length > 0) {
+          const languesContainer = document.getElementById("langues-container");
+          while (languesContainer.children.length > 1) {
+            languesContainer.removeChild(languesContainer.lastChild);
+          }
+
+          const firstLangue = data.langues[0];
+          const langueSelect = languesContainer.querySelector(
+            'select[name="langues"]'
+          );
+          const niveauSelect = languesContainer.querySelector(
+            'select[name="niveauxLangues"]'
+          );
+
+          if (firstLangue.langue) {
+            for (let option of langueSelect.options) {
+              if (
+                option.text
+                  .toLowerCase()
+                  .includes(firstLangue.langue.toLowerCase())
+              ) {
+                langueSelect.value = option.value;
+                break;
+              }
+            }
+          }
+
+          if (firstLangue.niveau) {
+            for (let option of niveauSelect.options) {
+              if (
+                option.text
+                  .toLowerCase()
+                  .includes(firstLangue.niveau.toLowerCase())
+              ) {
+                niveauSelect.value = option.value;
+                break;
+              }
+            }
+          }
+
+          for (let i = 1; i < data.langues.length; i++) {
+            addLangue();
+            const langueItem =
+              languesContainer.children[languesContainer.children.length - 1];
+            const langSelect = langueItem.querySelector(
+              'select[name="langues"]'
+            );
+            const nivSelect = langueItem.querySelector(
+              'select[name="niveauxLangues"]'
+            );
+
+            if (data.langues[i].langue) {
+              for (let option of langSelect.options) {
+                if (
+                  option.text
+                    .toLowerCase()
+                    .includes(data.langues[i].langue.toLowerCase())
+                ) {
+                  langSelect.value = option.value;
+                  break;
+                }
+              }
+            }
+
+            if (data.langues[i].niveau) {
+              for (let option of nivSelect.options) {
+                if (
+                  option.text
+                    .toLowerCase()
+                    .includes(data.langues[i].niveau.toLowerCase())
+                ) {
+                  nivSelect.value = option.value;
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Fonction pour exporter vers Excel (conservée)
+      async function exportToExcel() {
+        try {
+          // Récupérer toutes les données du formulaire
+          const formData = new FormData();
+
+          // Informations personnelles
+          formData.append(
+            "nom",
+            document.querySelector('input[name="nom"]').value
+          );
+          formData.append(
+            "prenom",
+            document.querySelector('input[name="prenom"]').value
+          );
+          formData.append(
+            "ddn",
+            document.querySelector('input[name="ddn"]').value
+          );
+          formData.append(
+            "email",
+            document.querySelector('input[name="email"]').value
+          );
+          formData.append(
+            "telephone",
+            document.querySelector('input[name="telephone"]').value || ""
+          );
+          formData.append(
+            "localisation",
+            document.querySelector('input[name="localisation"]').value || ""
+          );
+
+          // Diplômes (multiples)
+          const diplomeSelects = document.querySelectorAll(
+            'select[name="diplomes"]'
+          );
+          const anneeInputs = document.querySelectorAll(
+            'input[name="anneesDiplomes"]'
+          );
+          const etablissementInputs = document.querySelectorAll(
+            'input[name="etablissementsDiplomes"]'
+          );
+
+          for (let i = 0; i < diplomeSelects.length; i++) {
+            if (diplomeSelects[i].value) {
+              formData.append("diplomes", diplomeSelects[i].value);
+              formData.append("anneesDiplomes", anneeInputs[i]?.value || "");
+              formData.append(
+                "etablissementsDiplomes",
+                etablissementInputs[i]?.value || ""
+              );
+            }
+          }
+
+          // Expériences (multiples)
+          const posteInputs = document.querySelectorAll('input[name="poste"]');
+          const entrepriseInputs = document.querySelectorAll(
+            'input[name="entreprise"]'
+          );
+          const dateDebutInputs = document.querySelectorAll(
+            'input[name="date_debut"]'
+          );
+          const dateFinInputs = document.querySelectorAll(
+            'input[name="date_fin"]'
+          );
+          const descriptionTextareas = document.querySelectorAll(
+            'textarea[name="Description"]'
+          );
+
+          for (let i = 0; i < posteInputs.length; i++) {
+            if (posteInputs[i].value) {
+              formData.append("poste", posteInputs[i].value);
+              formData.append("entreprise", entrepriseInputs[i]?.value || "");
+              formData.append("date_debut", dateDebutInputs[i]?.value || "");
+              formData.append("date_fin", dateFinInputs[i]?.value || "");
+              formData.append(
+                "Description",
+                descriptionTextareas[i]?.value || ""
+              );
+            }
+          }
+
+          // Langues (multiples)
+          const langueSelects = document.querySelectorAll(
+            'select[name="langues"]'
+          );
+          const niveauSelects = document.querySelectorAll(
+            'select[name="niveauxLangues"]'
+          );
+
+          for (let i = 0; i < langueSelects.length; i++) {
+            if (langueSelects[i].value) {
+              formData.append("langues", langueSelects[i].value);
+              formData.append("niveauxLangues", niveauSelects[i]?.value || "");
+            }
+          }
+
+          // Validation des champs requis
+          const nom = formData.get("nom");
+          const prenom = formData.get("prenom");
+          const email = formData.get("email");
+
+          if (!nom || !prenom || !email) {
+            alert("Veuillez remplir au moins les champs Nom, Prénom et Email");
+            return;
+          }
+
+          console.log(
+            "Données envoyées pour export:",
+            Array.from(formData.entries())
+          );
+
+          // Appel à l'API d'export
+          const response = await fetch("/profil/export-excel", {
+            method: "POST",
+            body: formData,
+          });
+
+          if (response.ok) {
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `CV_${nom}_${prenom}.xlsx`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            alert("CV exporté avec succès en format Excel!");
+          } else {
+            const errorText = await response.text();
+            throw new Error(
+              `Erreur serveur: ${response.status} - ${errorText}`
+            );
+          }
+        } catch (error) {
+          console.error("Erreur détaillée:", error);
+          alert("Erreur lors de l'export: " + error.message);
+        }
+      }
+    </script>
+  </body>
+</html>

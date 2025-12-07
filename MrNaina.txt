@@ -1,0 +1,8 @@
+2 repertoire de partie de travail --> code de test, code de framework <--
+code source any am git
+depot git 
+    branche ray(sprint 1 modification, pull request ,accepte , merge)
+
+    annonation , attribut , class, methode
+
+    sprint 1: url clique mandalo ao am code frame work ary implementer anaty methode

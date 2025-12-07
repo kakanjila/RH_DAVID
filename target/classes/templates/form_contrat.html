@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulaire Contrat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4">
+        <h1>Formulaire Contrat</h1>
+        <form th:action="@{/rh/contrat/save}" th:object="${contrat}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <input type="hidden" th:field="*{profil.id}">
+            <div class="mb-3">
+                <label>Type</label>
+                <input th:field="*{type}" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label>Date Début</label>
+                <input th:field="*{dateDebut}" type="date" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label>Date Fin</label>
+                <input th:field="*{dateFin}" type="date" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label>Période Essai</label>
+                <input th:field="*{periodeEssai}" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label>Renouvelable</label>
+                <input th:field="*{renouvelable}" type="checkbox">
+            </div>
+            <button type="submit" class="btn btn-primary">Sauvegarder</button>
+        </form>
+    </div>
+</body>
+</html>

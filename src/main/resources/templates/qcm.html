@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test QCM - Plateforme de Recrutement</title>
+    <style>
+        /* Reset et base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        /* Timer */
+        #timer {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+        }
+
+        #time {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #e74c3c;
+            background: white;
+            padding: 5px 15px;
+            border-radius: 25px;
+            display: inline-block;
+        }
+
+        /* Main content - Layout côte à côte */
+        main {
+            padding: 40px;
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        /* Colonne Questions */
+        .questions-column {
+            flex: 2;
+        }
+
+        /* Colonne Réponses */
+        .answers-column {
+            flex: 1;
+            position: sticky;
+            top: 20px;
+        }
+
+        /* Questions */
+        .question {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #3498db;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .question:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .question h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .question h3 span {
+            background: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 0.9rem;
+        }
+
+        .question p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        /* Options */
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .options label:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0;
+            background: #3498db;
+            transition: width 0.3s ease;
+            z-index: 0;
+        }
+
+        .options label:hover:before {
+            width: 5px;
+        }
+
+        .options label:hover {
+            border-color: #3498db;
+            transform: translateX(5px);
+        }
+
+        .options input[type="radio"] {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            position: relative;
+            z-index: 1;
+        }
+
+        .options span {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+
+        /* Section des réponses correctes */
+        .correct-answers-section {
+            background: #e8f4fd;
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 5px solid #007bff;
+            height: fit-content;
+        }
+
+        .correct-answers-section h2 {
+            color: #0056b3;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            text-align: center;
+        }
+
+        .correct-answer-item {
+            padding: 12px 15px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            transition: all 0.3s ease;
+        }
+
+        .correct-answer-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .correct-answer-item .question-number {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .correct-answer-item .correct-answer {
+            color: #28a745;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        /* Submit button */
+        #submit-btn {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            display: block;
+            margin: 40px auto 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(39, 174, 96, 0.3);
+            font-weight: 600;
+            grid-column: 1 / -1;
+        }
+
+        #submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(39, 174, 96, 0.4);
+        }
+
+        #submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Footer */
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+        }
+
+        footer p {
+            opacity: 0.8;
+        }
+
+        /* Animation pour le timer */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .warning {
+            animation: pulse 1s infinite;
+            background: #e74c3c !important;
+        }
+
+        /* Responsive design */
+        @media (max-width: 1024px) {
+            main {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .answers-column {
+                position: static;
+                order: -1;
+            }
+            
+            .correct-answers-section {
+                margin-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            header {
+                padding: 20px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            main {
+                padding: 20px;
+            }
+            
+            .question {
+                padding: 20px;
+            }
+            
+            #submit-btn {
+                width: 100%;
+                margin: 30px auto 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            header h1 {
+                font-size: 1.7rem;
+            }
+            
+            .question h3 {
+                font-size: 1.1rem;
+            }
+            
+            .question p {
+                font-size: 1rem;
+            }
+            
+            #submit-btn {
+                padding: 15px 30px;
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Effects for selected radio */
+        .options input[type="radio"]:checked + span {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .options label:has(input[type="radio"]:checked) {
+            border-color: #27ae60;
+            background: #f0fff4;
+        }
+
+        /* Style pour les titres de colonnes */
+        .column-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+        }
+    </style> 
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Test de connaissances techniques</h1>
+            <p>Poste: <span th:text="${annonce.titre}">Développeur React</span></p>
+            <div id="timer">
+                <p>Temps restant: <span id="time">30:00</span></p>
+            </div>
+        </header>
+
+        <main>
+            <!-- Colonne des Questions -->
+            <div class="questions-column">
+                <h2 class="column-title">Questions du Test</h2>
+                <form id="qcm-form" th:action="@{'/profil/submit-qcm'}" method="get">
+                    <input type="hidden" name="idCandidature" th:value="${idCandidature}">
+                    <input type="hidden" name="idTestQcm" th:value="${idTestQcm}">
+                    
+                    <div th:each="qcm, iterStat : ${qcmList}" class="question">
+                        <h3>Question <span th:text="${iterStat.index + 1}">1</span>:</h3>
+                        <p th:text="${qcm.question}">Quel langage est utilisé pour React?</p>
+                        
+                        <div class="options">
+                            <div th:each="option : ${#strings.arraySplit(qcm.options, ',')}">
+                                <label>
+                                    <input type="radio" 
+                                           th:name="'reponse_' + ${qcm.id}" 
+                                           th:value="${option}" 
+                                           required>
+                                    <span th:text="${option}">Option</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submit-btn">Soumettre le test</button>
+                </form>
+            </div>
+
+            <!-- Colonne des Réponses Correctes -->
+            <div class="answers-column">
+                <div class="correct-answers-section">
+                    <h2>Réponses Correctes</h2>
+                    <div id="correct-answers-list">
+                        <div th:each="qcm, iterStat : ${qcmList}" class="correct-answer-item">
+                            <div class="question-number">
+                                <strong>Question <span th:text="${iterStat.index + 1}">1</span></strong>
+                            </div>
+                            <div class="correct-answer">
+                                <span th:text="${qcm.reponseCorrecte}">Réponse correcte</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Plateforme de Recrutement © 2024</p>
+        </footer>
+    </div>
+
+    <script>
+        // Timer
+        let timeLeft = 30 * 60; // 30 minutes en secondes
+        const timerElement = document.getElementById('time');
+
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Ajouter un effet d'avertissement quand il reste 5 minutes
+            if (timeLeft <= 5 * 60) {
+                timerElement.classList.add('warning');
+            }
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert("Le temps est écoulé ! Soumission automatique du test.");
+                document.getElementById('qcm-form').submit();
+            }
+            timeLeft--;
+        }
+
+        const timerInterval = setInterval(updateTimer, 1000);
+
+        // Validation avant soumission
+        document.getElementById('qcm-form').addEventListener('submit', function(e) {
+            const totalQuestions = document.querySelectorAll('.question').length;
+            const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+            const unansweredCount = totalQuestions - answeredQuestions;
+            
+            if (unansweredCount > 0) {
+                e.preventDefault();
+                const confirmSubmit = confirm(`Il reste ${unansweredCount} question(s) sans réponse. Voulez-vous vraiment soumettre ?`);
+                if (!confirmSubmit) {
+                    return false;
+                }
+            }
+            
+            // Afficher un message de confirmation
+            alert('Test soumis avec succès ! Vos résultats seront traités.');
+        });
+
+        // Highlight la réponse correspondante quand on survole une question
+        document.addEventListener('DOMContentLoaded', function() {
+            const questions = document.querySelectorAll('.question');
+            const answerItems = document.querySelectorAll('.correct-answer-item');
+            
+            questions.forEach((question, index) => {
+                question.addEventListener('mouseenter', function() {
+                    answerItems[index].style.background = '#f0f8ff';
+                    answerItems[index].style.transform = 'scale(1.02)';
+                });
+                
+                question.addEventListener('mouseleave', function() {
+                    answerItems[index].style.background = 'white';
+                    answerItems[index].style.transform = 'scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

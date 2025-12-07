@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évaluation Entretien - RH</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .candidat-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .evaluation-form {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .critere {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .critere h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .critere p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .rating {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .rating input[type="radio"] {
+            display: none;
+        }
+        
+        .rating label {
+            width: 40px;
+            height: 40px;
+            background: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .rating input[type="radio"]:checked + label {
+            background: #3498db;
+            color: white;
+            border-color: #2980b9;
+        }
+        
+        .rating label:hover {
+            background: #d6dbdf;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background: #27ae60;
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            background: #229954;
+        }
+        
+        .score-total {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+    </style> 
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Évaluation d'Entretien</h1>
+        
+        <!-- Informations candidat -->
+        <div class="candidat-info" th:if="${entretien}">
+            <h2 th:text="${entretien.candidature.profil.prenom + ' ' + entretien.candidature.profil.nom}">
+                Jean Dupont
+            </h2>
+            <p><strong>Poste:</strong> <span th:text="${entretien.candidature.annonce.titre}">Développeur Fullstack</span></p>
+            <p><strong>Date entretien:</strong> <span th:text="${#temporals.format(entretien.datetimeDebut, 'dd/MM/yyyy HH:mm')}">15/12/2024 09:00</span></p>
+        </div>
+        
+        <!-- Formulaire d'évaluation -->
+        <form th:action="@{/entretien/evaluation/} + ${entretien.id}" method="post" class="evaluation-form">
+            
+            <!-- Soft Skills -->
+            <div class="critere">
+                <h3>🤝 Soft Skills</h3>
+                <p>Communication, travail d'équipe, adaptabilité, leadership</p>
+                <div class="rating">
+                    <input type="radio" id="soft1" name="softSkills" value="1" required>
+                    <label for="soft1">1</label>
+                    
+                    <input type="radio" id="soft2" name="softSkills" value="2">
+                    <label for="soft2">2</label>
+                    
+                    <input type="radio" id="soft3" name="softSkills" value="3">
+                    <label for="soft3">3</label>
+                    
+                    <input type="radio" id="soft4" name="softSkills" value="4">
+                    <label for="soft4">4</label>
+                    
+                    <input type="radio" id="soft5" name="softSkills" value="5">
+                    <label for="soft5">5</label>
+                </div>
+            </div>
+            
+            <!-- Aptitude Technique -->
+            <div class="critere">
+                <h3>💻 Aptitude Technique</h3>
+                <p>Compétences techniques, connaissances métier, expertise</p>
+                <div class="rating">
+                    <input type="radio" id="apt1" name="aptitude" value="1" required>
+                    <label for="apt1">1</label>
+                    
+                    <input type="radio" id="apt2" name="aptitude" value="2">
+                    <label for="apt2">2</label>
+                    
+                    <input type="radio" id="apt3" name="aptitude" value="3">
+                    <label for="apt3">3</label>
+                    
+                    <input type="radio" id="apt4" name="aptitude" value="4">
+                    <label for="apt4">4</label>
+                    
+                    <input type="radio" id="apt5" name="aptitude" value="5">
+                    <label for="apt5">5</label>
+                </div>
+            </div>
+            
+            <!-- Présentation Physique -->
+            <div class="critere">
+                <h3>👔 Présentation Physique</h3>
+                <p>Tenue vestimentaire, posture, expression non-verbale</p>
+                <div class="rating">
+                    <input type="radio" id="phy1" name="physique" value="1" required>
+                    <label for="phy1">1</label>
+                    
+                    <input type="radio" id="phy2" name="physique" value="2">
+                    <label for="phy2">2</label>
+                    
+                    <input type="radio" id="phy3" name="physique" value="3">
+                    <label for="phy3">3</label>
+                    
+                    <input type="radio" id="phy4" name="physique" value="4">
+                    <label for="phy4">4</label>
+                    
+                    <input type="radio" id="phy5" name="physique" value="5">
+                    <label for="phy5">5</label>
+                </div>
+            </div>
+            
+            <!-- Vision et Ambition -->
+            <div class="critere">
+                <h3>🎯 Vision et Ambition</h3>
+                <p>Objectifs professionnels, vision à long terme, ambition</p>
+                <div class="rating">
+                    <input type="radio" id="vis1" name="vision" value="1" required>
+                    <label for="vis1">1</label>
+                    
+                    <input type="radio" id="vis2" name="vision" value="2">
+                    <label for="vis2">2</label>
+                    
+                    <input type="radio" id="vis3" name="vision" value="3">
+                    <label for="vis3">3</label>
+                    
+                    <input type="radio" id="vis4" name="vision" value="4">
+                    <label for="vis4">4</label>
+                    
+                    <input type="radio" id="vis5" name="vision" value="5">
+                    <label for="vis5">5</label>
+                </div>
+            </div>
+            
+            <!-- Capacité de Débrouillardise -->
+            <div class="critere">
+                <h3>🔧 Capacité de Débrouillardise</h3>
+                <p>Résolution de problèmes, autonomie, initiative</p>
+                <div class="rating">
+                    <input type="radio" id="deb1" name="capaciteDebrouille" value="1" required>
+                    <label for="deb1">1</label>
+                    
+                    <input type="radio" id="deb2" name="capaciteDebrouille" value="2">
+                    <label for="deb2">2</label>
+                    
+                    <input type="radio" id="deb3" name="capaciteDebrouille" value="3">
+                    <label for="deb3">3</label>
+                    
+                    <input type="radio" id="deb4" name="capaciteDebrouille" value="4">
+                    <label for="deb4">4</label>
+                    
+                    <input type="radio" id="deb5" name="capaciteDebrouille" value="5">
+                    <label for="deb5">5</label>
+                </div>
+            </div>
+            
+            <div class="score-total">
+                Score total: <span id="totalScore">0</span>/25
+            </div>
+            
+            <button type="submit" class="btn btn-primary">💾 Enregistrer l'Évaluation</button>
+        </form>
+    </div>
+
+    <script>
+        // Calcul du score total en temps réel
+        const inputs = document.querySelectorAll('input[type="radio"]');
+        const totalScoreElement = document.getElementById('totalScore');
+        
+        function updateTotalScore() {
+            let total = 0;
+            const selectedInputs = document.querySelectorAll('input[type="radio"]:checked');
+            
+            selectedInputs.forEach(input => {
+                total += parseInt(input.value);
+            });
+            
+            totalScoreElement.textContent = total;
+        }
+        
+        inputs.forEach(input => {
+            input.addEventListener('change', updateTotalScore);
+        });
+    </script>
+</body>
+</html>

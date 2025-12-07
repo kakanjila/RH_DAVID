@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sélection des Candidats Évalués | RH Pro</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --secondary: #64748b;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --light: #f8fafc;
+        --dark: #1e293b;
+        --gray-100: #f1f5f9;
+        --gray-200: #e2e8f0;
+        --gray-300: #cbd5e1;
+        --gray-400: #94a3b8;
+        --gray-500: #64748b;
+        --gray-600: #475569;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+          0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --radius: 8px;
+        --transition: all 0.3s ease;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, sans-serif;
+        background-color: #f9fafb;
+        color: var(--dark);
+        line-height: 1.6;
+        padding: 0;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Header */
+      .header {
+        background: linear-gradient(
+          120deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+        color: white;
+        padding: 1.5rem 0;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow);
+      }
+
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 1.5rem;
+      }
+
+      .logo i {
+        font-size: 1.8rem;
+      }
+
+      /* Main content */
+      .page-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .page-title i {
+        color: var(--primary);
+      }
+
+      /* Table Styles */
+      .table-container {
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        margin-bottom: 2rem;
+      }
+
+      .candidates-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      .candidates-table th {
+        background: var(--gray-100);
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--gray-600);
+        border-bottom: 2px solid var(--gray-200);
+        position: sticky;
+        top: 0;
+      }
+
+      .candidates-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--gray-200);
+        vertical-align: top;
+      }
+
+      .candidates-table tr:hover {
+        background: var(--gray-50);
+      }
+
+      /* Candidate Info */
+      .candidate-name {
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 0.25rem;
+      }
+
+      .candidate-email {
+        color: var(--gray-500);
+        font-size: 0.85rem;
+      }
+
+      .candidate-position {
+        color: var(--primary);
+        font-weight: 500;
+        font-size: 0.85rem;
+      }
+
+      /* Score indicators */
+      .score-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0.25rem 0.5rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .score-high {
+        background: #d1fae5;
+        color: #065f46;
+      }
+
+      .score-medium {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .score-low {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      /* Progress bars */
+      .progress-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .progress-bar {
+        height: 6px;
+        width: 60px;
+        background-color: var(--gray-200);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        border-radius: 3px;
+      }
+
+      .progress-high {
+        background-color: var(--success);
+      }
+
+      .progress-medium {
+        background-color: var(--warning);
+      }
+
+      .progress-low {
+        background-color: var(--danger);
+      }
+
+      /* Status badges */
+      .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+
+      .status-eleve {
+        background: #d1fae5;
+        color: #065f46;
+      }
+
+      .status-moyen {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .status-faible {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      /* Action buttons */
+      .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 120px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.4rem 0.75rem;
+        border-radius: var(--radius);
+        font-weight: 500;
+        text-decoration: none;
+        transition: var(--transition);
+        cursor: pointer;
+        border: none;
+        font-size: 0.8rem;
+        text-align: center;
+        justify-content: center;
+      }
+
+      .btn-sm {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.75rem;
+      }
+
+      .btn-primary {
+        background-color: var(--primary);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--primary-dark);
+      }
+
+      .btn-success {
+        background-color: var(--success);
+        color: white;
+      }
+
+      .btn-success:hover {
+        background-color: #0da271;
+      }
+
+      .btn-danger {
+        background-color: var(--danger);
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background-color: #dc2626;
+      }
+
+      .btn-outline {
+        background-color: transparent;
+        border: 1px solid var(--gray-300);
+        color: var(--gray-600);
+      }
+
+      .btn-outline:hover {
+        background-color: var(--gray-100);
+      }
+
+      .btn-select {
+        background: linear-gradient(120deg, var(--success), #0da271);
+        color: white;
+        font-weight: 600;
+      }
+
+      .btn-select:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-sm);
+      }
+
+      /* Alerts */
+      .alert {
+        padding: 1rem;
+        border-radius: var(--radius);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .alert-success {
+        background-color: #d1fae5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+      }
+
+      .alert-error {
+        background-color: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal-content {
+        background-color: white;
+        border-radius: var(--radius);
+        width: 100%;
+        max-width: 500px;
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+      }
+
+      .modal-header {
+        padding: 1.25rem;
+        background-color: var(--gray-100);
+        border-bottom: 1px solid var(--gray-200);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .modal-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--dark);
+      }
+
+      .close-modal {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--gray-500);
+      }
+
+      .modal-body {
+        padding: 1.5rem;
+      }
+
+      .form-group {
+        margin-bottom: 1.25rem;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--gray-600);
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--radius);
+        font-size: 1rem;
+        transition: var(--transition);
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+
+      .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+      }
+
+      /* Footer */
+      .footer {
+        margin-top: 3rem;
+        padding: 1.5rem 0;
+        text-align: center;
+        color: var(--gray-500);
+        font-size: 0.9rem;
+        border-top: 1px solid var(--gray-200);
+      }
+
+      /* Empty state */
+      .empty-state {
+        text-align: center;
+        padding: 3rem;
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+
+      .empty-state i {
+        font-size: 3rem;
+        color: var(--gray-300);
+        margin-bottom: 1rem;
+      }
+
+      .empty-state p {
+        color: var(--gray-500);
+        margin-bottom: 1.5rem;
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        .table-container {
+          overflow-x: auto;
+        }
+
+        .candidates-table {
+          min-width: 1000px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .header-content {
+          flex-direction: column;
+          text-align: center;
+          gap: 10px;
+        }
+
+        .action-buttons {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container header-content">
+        <div class="logo">
+          <i class="fas fa-briefcase"></i>
+          <span>RH Pro</span>
+        </div>
+        <nav>
+          <a
+            href="/annonces"
+            class="btn btn-outline"
+            style="color: white; border-color: rgba(255, 255, 255, 0.3)"
+          >
+            <i class="fas fa-arrow-left"></i> Retour aux annonces
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <h1 class="page-title">
+        <i class="fas fa-user-check"></i>
+        Candidats Évalués - Phase de Sélection
+      </h1>
+
+      <!-- Messages de notification -->
+      <div th:if="${success}" class="alert alert-success">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${success}"></span>
+      </div>
+      <div th:if="${error}" class="alert alert-error">
+        <i class="fas fa-exclamation-circle"></i>
+        <span th:text="${error}"></span>
+      </div>
+
+      <div th:if="${candidatsAvecNotes.empty}">
+        <div class="empty-state">
+          <i class="fas fa-clipboard-list"></i>
+          <h3>Aucun candidat évalué</h3>
+          <p>Aucun candidat n'a été évalué pour le moment.</p>
+          <a href="/annonces" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Retour aux annonces
+          </a>
+        </div>
+      </div>
+
+      <div th:unless="${candidatsAvecNotes.empty}" class="table-container">
+        <table class="candidates-table">
+          <thead>
+            <tr>
+              <th>Candidat</th>
+              <th>Poste</th>
+              <th>Score QCM + Entretien</th>
+              <th>Note Entretien</th>
+              <th>Statut Entretien</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="candidat : ${candidatsAvecNotes}">
+              <!-- Colonne Candidat -->
+              <td>
+                <div
+                  class="candidate-name"
+                  th:text="${candidat.profil.nom + ' ' + candidat.profil.prenom}"
+                ></div>
+                <div
+                  class="candidate-email"
+                  th:text="${candidat.profil.email}"
+                ></div>
+                <div
+                  class="candidate-position"
+                  th:text="${candidat.profil.telephone}"
+                ></div>
+              </td>
+
+              <!-- Colonne Poste -->
+              <td>
+                <span th:text="${candidat.annonce.titre}"></span>
+              </td>
+
+              <!-- Colonne Score Total -->
+              <td>
+                <div
+                  th:if="${candidat.evaluation != null and candidat.testQcm != null}"
+                >
+                  <span
+                    class="score-badge"
+                    th:classappend="${((candidat.evaluation.note + candidat.testQcm.score) / 2) >= 80} ? 'score-high' : 
+                                                     (${((candidat.evaluation.note + candidat.testQcm.score) / 2) >= 60} ? 'score-medium' : 'score-low')"
+                  >
+                    <i class="fas fa-chart-line"></i>
+                    <span
+                      th:text="${(candidat.evaluation.note + candidat.testQcm.score) / 2}"
+                    ></span
+                    >/25
+                  </span>
+                </div>
+                <div
+                  th:unless="${candidat.evaluation != null and candidat.testQcm != null}"
+                >
+                  <span class="score-badge score-low">
+                    <i class="fas fa-times"></i>
+                    Incomplet
+                  </span>
+                </div>
+              </td>
+
+              <!-- Colonne Note Entretien -->
+              <td>
+                <div th:if="${candidat.evaluation != null}">
+                  <div class="progress-container">
+                    <span th:text="${candidat.evaluation.note}"></span>/25
+                  </div>
+                </div>
+                <div th:unless="${candidat.evaluation != null}">
+                  <span class="score-badge score-low">Non évalué</span>
+                </div>
+              </td>
+
+              <!-- Colonne Statut Entretien -->
+              <td>
+                <div th:if="${candidat.entretien != null}">
+                  <span
+                    class="status-badge"
+                    th:classappend="${candidat.entretien.statut == 'eleve'} ? 'status-eleve' : 
+                                                     (${candidat.entretien.statut == 'moyen'} ? 'status-moyen' : 'status-faible')"
+                    th:text="${candidat.entretien.statut}"
+                  >
+                  </span>
+                  <div
+                    style="
+                      font-size: 0.75rem;
+                      color: var(--gray-500);
+                      margin-top: 0.25rem;
+                    "
+                    th:text="${#temporals.format(candidat.entretien.datetimeDebut, 'dd/MM/yyyy')}"
+                  ></div>
+                </div>
+                <div th:unless="${candidat.entretien != null}">
+                  <span class="score-badge score-low">Non planifié</span>
+                </div>
+              </td>
+
+              <!-- Colonne Actions -->
+              <td>
+                <div class="action-buttons">
+                  <button
+                    th:if="${candidat.evaluation != null}"
+                    class="btn btn-select btn-sm"
+                    th:onclick="'openModal(' + ${candidat.candidature.id} + ')'"
+                  >
+                    <i class="fas fa-user-check"></i> Sélectionner
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Modal pour choisir le candidat -->
+    <div class="modal" id="selection-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title">Sélectionner le candidat</h2>
+          <button class="close-modal" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form th:action="@{/admin/selectionner-candidat}" method="get">
+            <input
+              type="hidden"
+              id="selected-candidate-id"
+              name="idCandidature"
+            />
+
+            <div class="form-group">
+              <label for="dateDebut" class="form-label"
+                >Date de début du contrat d'essai</label
+              >
+              <input
+                type="date"
+                id="dateDebut"
+                name="dateDebut"
+                class="form-input"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="dateFin" class="form-label"
+                >Date de fin du contrat d'essai</label
+              >
+              <input
+                type="date"
+                id="dateFin"
+                name="dateFin"
+                class="form-input"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="salaire" class="form-label"
+                >Salaire (optionnel)</label
+              >
+              <input
+                type="number"
+                id="salaire"
+                name="salaire"
+                step="0.01"
+                min="0"
+                class="form-input"
+                placeholder="0.00"
+              />
+            </div>
+
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn btn-outline"
+                onclick="closeModal()"
+              >
+                Annuler
+              </button>
+              <button type="submit" class="btn btn-success">
+                Confirmer la sélection
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="container">
+        <p>&copy; 2023 RH Pro - Système de gestion des recrutements</p>
+      </div>
+    </footer>
+
+    <script>
+      // Fonction pour ouvrir le modal de sélection
+      function openModal(candidateId) {
+        document.getElementById("selected-candidate-id").value = candidateId;
+
+        // Définir la date minimale pour le contrat (aujourd'hui)
+        const today = new Date().toISOString().split("T")[0];
+        document.getElementById("dateDebut").setAttribute("min", today);
+        document.getElementById("dateFin").setAttribute("min", today);
+
+        // Calculer la date de fin par défaut (30 jours après la date de début)
+        const defaultEndDate = new Date();
+        defaultEndDate.setDate(defaultEndDate.getDate() + 30);
+        const defaultEndDateStr = defaultEndDate.toISOString().split("T")[0];
+        document.getElementById("dateFin").value = defaultEndDateStr;
+
+        document.getElementById("selection-modal").style.display = "flex";
+      }
+
+      // Fonction pour fermer le modal
+      function closeModal() {
+        document.getElementById("selection-modal").style.display = "none";
+      }
+
+      // Fermer la modal en cliquant à l'extérieur
+      window.addEventListener("click", function (e) {
+        const modal = document.getElementById("selection-modal");
+        if (e.target === modal) {
+          closeModal();
+        }
+      });
+
+      // Mettre à jour la date de fin minimum lorsque la date de début change
+      document
+        .getElementById("dateDebut")
+        .addEventListener("change", function () {
+          const startDate = this.value;
+          document.getElementById("dateFin").setAttribute("min", startDate);
+
+          // Si la date de fin est antérieure à la nouvelle date de début, la réinitialiser
+          if (document.getElementById("dateFin").value < startDate) {
+            const endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + 30);
+            document.getElementById("dateFin").value = endDate
+              .toISOString()
+              .split("T")[0];
+          }
+        });
+    </script>
+  </body>
+</html>

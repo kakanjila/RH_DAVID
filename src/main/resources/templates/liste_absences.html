@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Absences & Alertes</title>
+  </head>
+  <body>
+    <h1>Absences & Alertes</h1>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Employé</th>
+          <th>Date/Heure</th>
+          <th>Type</th>
+          <th>Retard</th>
+          <th>Pause</th>
+          <th>Heures Sup</th>
+          <th>Commentaire</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="absence : ${absences}">
+          <td th:text="${absence.id}"></td>
+          <td th:text="${absence.profil.nom}"></td>
+          <td th:text="${absence.dateHeure}"></td>
+          <td th:text="${absence.type}"></td>
+          <td th:text="${absence.estEnRetard}"></td>
+          <td th:text="${absence.estEnPause}"></td>
+          <td th:text="${absence.estHeureSup}"></td>
+          <td th:text="${absence.commentaire}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>
